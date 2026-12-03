@@ -167,6 +167,9 @@ test_server_forced_install() {
         grep -q yescrypt <<<"$output" || fail "no yescrypt warning although pwuser has a yescrypt hash"
         pass "yescrypt warning shown"
     fi
+    if grep -q AuthorizedKeysFile <<<"$output"; then
+        fail "AuthorizedKeysFile warning shown although the system configuration uses the default"
+    fi
     assert_taken_over "$server_takeover" openssh-server-static
     [[ $(ssh_service_exe) == "$static_root/sbin/sshd" ]] || fail "ssh.service runs $(ssh_service_exe)"
     pass "ssh.service runs the new sshd"

@@ -64,12 +64,13 @@ Without PAM they could no longer log in. For an account with no password, unlock
 To install anyway, run: sudo env OPENSSH_STATIC_FORCE=1 apt install ..."
     fi
 
+    # NOTE: Older sshd -T prints option names in lower case and 10.6 prints CamelCase, so match without case.
     effective=$("$new_sshd" -T -f /etc/ssh/sshd_config 2>/dev/null || true)
-    if echo "$effective" | grep -qx 'passwordauthentication yes' &&
+    if echo "$effective" | grep -qix 'passwordauthentication yes' &&
         getent shadow | cut -d: -f2 | grep -qE '^\$(y|gy|7)\$'; then
         warn "some passwords use yescrypt or scrypt hashes, which this sshd cannot check; those users can only log in with keys."
     fi
-    if ! echo "$effective" | grep -qx 'authorizedkeysfile .ssh/authorized_keys .ssh/authorized_keys2'; then
+    if ! echo "$effective" | grep -qix 'authorizedkeysfile .ssh/authorized_keys .ssh/authorized_keys2'; then
         warn "AuthorizedKeysFile is not the default, so the locked-account check only looked at ~/.ssh/authorized_keys."
     fi
 
