@@ -1,0 +1,8 @@
+usr/lib/openssh-static/sbin/sshd
+usr/lib/openssh-static/libexec/sshd-session
+usr/lib/openssh-static/libexec/sshd-auth
+usr/lib/openssh-static/libexec/sftp-server
+usr/lib/openssh-static/share/man/man5/sshd_config.5
+usr/lib/openssh-static/share/man/man5/moduli.5
+usr/lib/openssh-static/share/man/man8/sshd.8
+usr/lib/openssh-static/share/man/man8/sftp-server.8

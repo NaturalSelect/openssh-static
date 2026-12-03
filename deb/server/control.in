@@ -1,0 +1,23 @@
+Package: openssh-server-static
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: openssh-static <openssh-static@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: openssh-server, openssh-sftp-server, openssh-client-static (= @VERSION@)
+Section: net
+Priority: optional
+Homepage: https://www.openssh.com/
+Description: upstream OpenSSH server, statically linked
+ The upstream OpenSSH portable server built against musl and linked
+ statically, so it needs no libraries from the system.
+ .
+ Installing it diverts /usr/sbin/sshd and /usr/lib/openssh/sftp-server
+ to this build and restarts ssh.service. The existing sshd_config, host
+ keys and ssh.service are used unchanged. Installation is refused,
+ leaving the system sshd in place, if the new sshd rejects the current
+ configuration, if ssh.socket is in use, or if a locked account has
+ authorized keys. Removing the package restores the system sshd.
+ .
+ PAM is not supported: UsePAM is ignored, accounts whose password field
+ starts with "!" are refused, and pam_systemd, pam_env, pam_limits and
+ pam_motd do not run for SSH sessions.

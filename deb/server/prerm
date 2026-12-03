@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+#@TAKEOVER_LIB@
+
+case "$1" in
+    remove)
+        release_all
+        if [ "$takeover_released" = 1 ] && [ -d /run/systemd/system ] && systemctl is-active --quiet ssh.service; then
+            systemctl restart ssh.service ||
+                echo "openssh-server-static: warning: ssh.service failed to restart with the system sshd. Remove HostKey lines for key types it does not support, such as mldsa44-ed25519, then run: systemctl restart ssh" >&2
+        fi
+        ;;
+esac
+
+exit 0

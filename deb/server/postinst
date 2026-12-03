@@ -1,0 +1,91 @@
+#!/bin/sh
+set -e
+
+#@TAKEOVER_LIB@
+
+new_sshd=/usr/lib/openssh-static/sbin/sshd
+
+ssh_service_active() {
+    [ -d /run/systemd/system ] && systemctl is-active --quiet ssh.service
+}
+
+# NOTE: Every refusal leaves /usr/sbin/sshd with the system package, including on upgrades that already had it taken over.
+refuse() {
+    echo "openssh-server-static: $1" >&2
+    echo "openssh-server-static: /usr/sbin/sshd stays with the system openssh-server." >&2
+    release_all
+    if [ "$takeover_released" = 1 ] && ssh_service_active; then
+        systemctl restart ssh.service || true
+    fi
+    exit 1
+}
+
+warn() {
+    echo "openssh-server-static: warning: $1" >&2
+}
+
+# NOTE: Upstream sshd cannot use the listening socket Ubuntu's socket activation hands over.
+ssh_socket_in_use() {
+    command -v systemctl >/dev/null 2>&1 || return 1
+    systemctl is-enabled --quiet ssh.socket 2>/dev/null || systemctl is-active --quiet ssh.socket 2>/dev/null
+}
+
+# NOTE: Without PAM, sshd refuses every login, public key included, for accounts whose shadow password starts with "!".
+locked_users_with_keys() {
+    getent passwd | while IFS=: read -r name _ _ _ _ home shell; do
+        case "$shell" in
+            ''|*/nologin|*/false) continue ;;
+        esac
+        [ -s "$home/.ssh/authorized_keys" ] || [ -s "$home/.ssh/authorized_keys2" ] || continue
+        case "$(getent shadow "$name" | cut -d: -f2)" in
+            '!'*) echo "$name" ;;
+        esac
+    done
+}
+
+configure_server() {
+    if ssh_socket_in_use; then
+        refuse "ssh.socket is in use, and upstream sshd cannot take over socket activation.
+To run sshd from ssh.service instead:
+  systemctl disable --now ssh.socket && systemctl enable --now ssh.service"
+    fi
+
+    install -d -m 0755 /run/sshd
+    if ! check_output=$("$new_sshd" -t -f /etc/ssh/sshd_config 2>&1); then
+        refuse "the new sshd rejects the current configuration:
+$check_output"
+    fi
+
+    locked=$(locked_users_with_keys | tr '\n' ' ')
+    if [ -n "$locked" ] && [ "${OPENSSH_STATIC_FORCE:-}" != 1 ]; then
+        refuse "these accounts have authorized keys but a locked password field (\"!\"): $locked
+Without PAM they could no longer log in. For an account with no password, unlock it with:
+  usermod -p '*' USER
+To install anyway, run: sudo env OPENSSH_STATIC_FORCE=1 apt install ..."
+    fi
+
+    effective=$("$new_sshd" -T -f /etc/ssh/sshd_config 2>/dev/null || true)
+    if echo "$effective" | grep -qx 'passwordauthentication yes' &&
+        getent shadow | cut -d: -f2 | grep -qE '^\$(y|gy|7)\$'; then
+        warn "some passwords use yescrypt or scrypt hashes, which this sshd cannot check; those users can only log in with keys."
+    fi
+    if ! echo "$effective" | grep -qx 'authorizedkeysfile .ssh/authorized_keys .ssh/authorized_keys2'; then
+        warn "AuthorizedKeysFile is not the default, so the locked-account check only looked at ~/.ssh/authorized_keys."
+    fi
+
+    takeover_all
+    if ssh_service_active && ! systemctl restart ssh.service; then
+        echo "openssh-server-static: ssh.service failed to start with the new sshd; restoring the system sshd." >&2
+        release_all
+        systemctl restart ssh.service || true
+        exit 1
+    fi
+}
+
+case "$1" in
+    configure|abort-upgrade|abort-remove|abort-deconfigure)
+        configure_server
+        ;;
+esac
+
+exit 0

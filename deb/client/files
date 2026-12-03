@@ -1,0 +1,15 @@
+usr/lib/openssh-static/bin/ssh
+usr/lib/openssh-static/bin/scp
+usr/lib/openssh-static/bin/sftp
+usr/lib/openssh-static/bin/ssh-add
+usr/lib/openssh-static/bin/ssh-agent
+usr/lib/openssh-static/bin/ssh-keygen
+usr/lib/openssh-static/bin/ssh-keyscan
+usr/lib/openssh-static/share/man/man1/ssh.1
+usr/lib/openssh-static/share/man/man1/scp.1
+usr/lib/openssh-static/share/man/man1/sftp.1
+usr/lib/openssh-static/share/man/man1/ssh-add.1
+usr/lib/openssh-static/share/man/man1/ssh-agent.1
+usr/lib/openssh-static/share/man/man1/ssh-keygen.1
+usr/lib/openssh-static/share/man/man1/ssh-keyscan.1
+usr/lib/openssh-static/share/man/man5/ssh_config.5

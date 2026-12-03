@@ -1,0 +1,19 @@
+Package: openssh-client-static
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: openssh-static <openssh-static@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Section: net
+Priority: optional
+Homepage: https://www.openssh.com/
+Description: upstream OpenSSH client, statically linked
+ The upstream OpenSSH portable client built against musl and linked
+ statically, so it needs no libraries from the system.
+ .
+ Installing it diverts ssh, scp, sftp, ssh-add, ssh-agent, ssh-keygen
+ and ssh-keyscan in /usr/bin to this build. The system openssh-client
+ stays installed and its programs come back when this package is
+ removed. /etc/ssh and ~/.ssh are used unchanged.
+ .
+ Not supported: GSSAPI, FIDO security keys, PKCS#11, host-based
+ authentication.

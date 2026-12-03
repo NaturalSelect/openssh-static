@@ -1,0 +1,2 @@
+/usr/sbin/sshd /usr/lib/openssh-static/sbin/sshd
+/usr/lib/openssh/sftp-server /usr/lib/openssh-static/libexec/sftp-server
